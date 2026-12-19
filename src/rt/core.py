@@ -31,6 +31,12 @@ def setup_render(sc,frames,samples=128,mblur=False,adapt=.02,bounces=6,res=(W,H)
     r.image_settings.media_type='MULTI_LAYER_IMAGE' if hasattr(r.image_settings,'media_type') else r.image_settings.file_format
     r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'
     c.texture_limit_render='OFF' if hasattr(c,'texture_limit_render') else None
+def font_of(name):
+    """assets/fonts/<name> if present, else RAVEN_FONT, else an old-style serif from the OS, else Blender's own font"""
+    for p in (ROOT+'/assets/fonts/'+name, os.environ.get('RAVEN_FONT',''), '/System/Library/Fonts/Supplemental/BigCaslon.ttf',
+              '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', 'C:/Windows/Fonts/georgia.ttf'):
+        if p and os.path.exists(p): return D.fonts.load(p, check_existing=True)
+    return D.fonts.get('Bfont Regular') or D.fonts.load('<builtin>')
 def gpu():
     """Pick the GPU backend: RAVEN_GPU if set, else the first of OPTIX, CUDA, HIP, METAL, ONEAPI that has a device
     (METAL on Apple silicon). With none, Cycles renders on the CPU."""
