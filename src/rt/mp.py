@@ -1,8 +1,10 @@
 """MPFB2 humans: anatomical base mesh + targets + 163-bone rig. Everything downstream reads numpy from here."""
 from rt.core import *
 import gzip,json,os,sys
-EXT=os.environ.get('MPFB_EXT_DIR', os.path.expanduser('~/.config/blender/5.1/extensions/user_default')).replace('\\','/'); DATA=EXT+'/mpfb/data'
-MOD=os.environ.get('MPFB_MODULE', 'bl_ext.blender_org.mpfb')
+_LOCAL=ROOT+'/lib/extensions'                                  # project-local copy (see README-mac.md)
+_USER=bpy.utils.user_resource('EXTENSIONS').replace('\\','/')+'/blender_org'   # where Blender installs extensions on this OS
+EXT=os.environ.get('MPFB_EXT_DIR', _LOCAL if os.path.isdir(_LOCAL+'/mpfb') else _USER).replace('\\','/'); DATA=EXT+'/mpfb/data'
+MOD=os.environ.get('MPFB_MODULE', 'bl_ext.raven_local.mpfb' if EXT==_LOCAL else 'bl_ext.blender_org.mpfb')
 _on=False
 def enable():
     global _on, MOD
@@ -13,7 +15,7 @@ def enable():
         r=P.extensions.repos.get(repo_name) or P.extensions.repos.new(name=repo_name,module=repo_name,custom_directory=EXT); r.enabled=True
     addon_utils.extensions_refresh(ensure_wheels=False) if hasattr(addon_utils,'extensions_refresh') else None
     m=None
-    for cand in (MOD, 'bl_ext.blender_org.mpfb', 'bl_ext.user_default.mpfb', 'bl_ext.neohotaru.mpfb'):
+    for cand in (MOD, 'bl_ext.raven_local.mpfb', 'bl_ext.blender_org.mpfb', 'bl_ext.user_default.mpfb', 'bl_ext.neohotaru.mpfb'):
         m=addon_utils.enable(cand,default_set=True,persistent=True)
         if m: MOD=cand; break
     assert m, f'MPFB2 extension not found (tried {MOD}; set MPFB_EXT_DIR / MPFB_MODULE)'
