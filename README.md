@@ -20,6 +20,9 @@
 
 ---
 
+> **macOS (Apple silicon):** this copy runs on a Mac with Blender 5.1.2 and Metal. Setup, commands and what changed: [README-mac.md](README-mac.md).  
+> **在 Mac 上运行：**这个仓库已适配 Apple Silicon 的 Mac（Blender 5.1.2 + Metal），安装、用法和改动见 [README-mac.md](README-mac.md)。
+
 ## About
 
 *Raven Town* is an experimental gothic short film adapted from the opening chapter of an original novel. Every scene, building, gnarled tree, raven feather, tombstone, horse, camera move, lighting rig, cloth drape, film grain pass, and audio mix was written programmatically in **pure Python** by an AI coding agent driving headless **Blender 5.1.2 (Cycles)**.
