@@ -32,9 +32,19 @@ def setup_render(sc,frames,samples=128,mblur=False,adapt=.02,bounces=6,res=(W,H)
     r.image_settings.file_format='OPEN_EXR_MULTILAYER'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'
     c.texture_limit_render='OFF' if hasattr(c,'texture_limit_render') else None
 def gpu():
+    """Pick the GPU backend: RAVEN_GPU if set, else the first of OPTIX, CUDA, HIP, METAL, ONEAPI that has a device
+    (METAL on Apple silicon). With none, Cycles renders on the CPU."""
     p=bpy.context.preferences.addons['cycles'].preferences
-    p.compute_device_type='OPTIX'; p.get_devices()
-    for d in p.devices: d.use=(d.type=='OPTIX')
+    want=[os.environ['RAVEN_GPU']] if os.environ.get('RAVEN_GPU') else ['OPTIX','CUDA','HIP','METAL','ONEAPI']
+    for kind in want:
+        try: p.compute_device_type=kind
+        except TypeError: continue
+        p.get_devices()
+        dev=[d for d in p.devices if d.type==kind]
+        if dev:
+            for d in p.devices: d.use=(d.type==kind)
+            print('gpu', kind, [d.name for d in dev]); return kind
+    p.compute_device_type='NONE'; bpy.context.scene.cycles.device='CPU'; print('gpu none: rendering on the CPU'); return 'CPU'
 def link(o,col=None):
     (col or bpy.context.scene.collection).objects.link(o); return o
 def coll(name,hide=False):
